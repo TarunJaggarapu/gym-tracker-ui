@@ -5,7 +5,8 @@ import WorkoutForm from './components/WorkoutForm';
 import { MemberProfileForm } from './components/MemberProfileForm';
 import ExerciseGuide from './ExerciseGuide';
 import WorkoutList from './components/WorkoutList';
-import Navigation from './components/Navigation';
+import RoleSelector from './components/RoleSelector';
+import RoleNavigation from './components/RoleNavigation';
 import OwnerWorkoutManagement from './components/OwnerWorkoutManagement';
 import GymOwnerDashboard from './components/GymOwnerDashboard';
 import MemberManagement from './components/MemberManagement';
@@ -14,6 +15,24 @@ export function App() {
   const [members, setMembers] = useState([]);
   const [workouts, setWorkouts] = useState([]);
   const nextWorkoutId = useRef(1);
+
+  // Remember the selected role.
+  const [role, setRole] = useState("Member");
+
+  // Remember the selected section for each role.
+  const [activeSections, setActiveSections] = useState({
+    Member: "Home",
+    Owner: "Dashboard"
+  });
+
+  const activeSection = activeSections[role];
+
+  function changeSection(section) {
+    setActiveSections((previous) => ({
+      ...previous,
+      [role]: section
+    }));
+  }
 
   function addMember(profile) {
     const newMember = {
@@ -35,9 +54,10 @@ export function App() {
       weight: workout.weight,
       status: "Pending"
     };
-    
+
     setWorkouts([...workouts, newWorkout]);
   }
+
   function toggleWorkoutStatus(workoutId) {
     setWorkouts((currentWorkouts) =>
       currentWorkouts.map((workout) =>
@@ -56,15 +76,113 @@ export function App() {
   function updateWorkout(workoutId, updatedDetails) {
     setWorkouts((previousWorkouts) =>
       previousWorkouts.map((workout) =>
-        workout.id === workoutId ? { ...workout, ...updatedDetails } : workout
+        workout.id === workoutId
+          ? { ...workout, ...updatedDetails }
+          : workout
       )
     );
   }
 
   function deleteWorkout(workoutId) {
     setWorkouts((previousWorkouts) =>
-      previousWorkouts.filter((workout) => workout.id !== workoutId)
+      previousWorkouts.filter(
+        (workout) => workout.id !== workoutId
+      )
     );
+  }
+
+  function renderSection() {
+    if (role === "Owner") {
+      switch (activeSection) {
+        case "Dashboard":
+          return (
+            <GymOwnerDashboard
+                members={members}
+                workouts={workouts}
+            />
+          );
+
+
+        case "Members":
+          return (
+            <>
+              <MemberManagement
+                members={members}
+                workouts={workouts}
+              />
+              <MemberProfileForm onAddMember={addMember} />
+            </>
+          );
+
+        case "Assign Workout":
+          return (
+            <>
+              <h3>Assign Workout</h3>
+              <WorkoutForm
+                members={members}
+                onAddWorkout={addWorkout}
+              />
+            </>
+          );
+
+        case "All Workouts":
+          return (
+            <>
+              <h3>All Workouts</h3>
+
+              <OwnerWorkoutManagement
+                members={members}
+                workouts={workouts}
+                onUpdateWorkout={updateWorkout}
+                onDeleteWorkout={deleteWorkout}
+              />
+
+              <WorkoutList
+                members={members}
+                workouts={workouts}
+                onToggle={toggleWorkoutStatus}
+              />
+            </>
+          );
+
+        default:
+          return null;
+      }
+    }
+
+    switch (activeSection) {
+      case "Home":
+        return <h3>Welcome, Gym Member!</h3>;
+
+      case "My Workouts":
+        return (
+          <>
+            <h3>My Workouts</h3>
+            <WorkoutList
+              members={members}
+              workouts={workouts}
+              onToggle={toggleWorkoutStatus}
+            />
+          </>
+        );
+
+      case "Progress":
+        return <h3>My Progress</h3>;
+
+      case "Exercise Guide":
+        return <ExerciseGuide />;
+
+      case "Profile":
+        return (
+          <>
+            <h3>My Profile</h3>
+            <MemberProfileForm onAddMember={addMember} />
+          </>
+        );
+
+      default:
+        return null;
+    }
   }
 
   return (
@@ -73,15 +191,20 @@ export function App() {
         <h2>Gym Workout Tracker</h2>
         <p>Welcome to the Gym Workout Tracker!</p>
 
-        <Navigation />
-        <GymOwnerDashboard members={members} workouts={workouts} />
-        <MemberManagement members={members} workouts={workouts} />
-        <MemberProfileForm onAddMember={addMember} />
-        <WorkoutForm members={members} onAddWorkout={addWorkout} />
-        <OwnerWorkoutManagement members={members} workouts={workouts} onUpdateWorkout={updateWorkout} onDeleteWorkout={deleteWorkout} />
-        <WorkoutList members={members} workouts={workouts} onToggle={toggleWorkoutStatus} />
+        <RoleSelector
+          role={role}
+          onRoleChange={setRole}
+        />
 
-        <ExerciseGuide />
+        <RoleNavigation
+          role={role}
+          activeSection={activeSection}
+          onSectionChange={changeSection}
+        />
+
+        <main>
+          {renderSection()}
+        </main>
       </div>
     </GymTrackerUI>
   );
