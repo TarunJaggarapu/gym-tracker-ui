@@ -44,6 +44,16 @@ export function App() {
     setMembers([...members, newMember]);
   }
 
+  function updateMember(memberId, updatedDetails) {
+    setMembers((previousMembers) =>
+      previousMembers.map((member) =>
+        member.id === memberId
+          ? { ...member, ...updatedDetails }
+          : member
+      )
+    );
+  }
+
   function addWorkout(workout) {
     const newWorkout = {
       id: nextWorkoutId.current++,
@@ -109,6 +119,7 @@ export function App() {
               <MemberManagement
                 members={members}
                 workouts={workouts}
+                onUpdateMember={updateMember}
               />
               <MemberProfileForm onAddMember={addMember} />
             </>
