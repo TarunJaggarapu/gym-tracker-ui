@@ -8,6 +8,8 @@ import WorkoutList from './components/WorkoutList';
 import RoleSelector from './components/RoleSelector';
 import RoleNavigation from './components/RoleNavigation';
 import OwnerWorkoutManagement from './components/OwnerWorkoutManagement';
+import GymOwnerDashboard from './components/GymOwnerDashboard';
+import MemberManagement from './components/MemberManagement';
 
 export function App() {
   const [members, setMembers] = useState([]);
@@ -40,6 +42,16 @@ export function App() {
     };
 
     setMembers([...members, newMember]);
+  }
+
+  function updateMember(memberId, updatedDetails) {
+    setMembers((previousMembers) =>
+      previousMembers.map((member) =>
+        member.id === memberId
+          ? { ...member, ...updatedDetails }
+          : member
+      )
+    );
   }
 
   function addWorkout(workout) {
@@ -93,12 +105,22 @@ export function App() {
     if (role === "Owner") {
       switch (activeSection) {
         case "Dashboard":
-          return <h3>Gym Owner Dashboard</h3>;
+          return (
+            <GymOwnerDashboard
+                members={members}
+                workouts={workouts}
+            />
+          );
+
 
         case "Members":
           return (
             <>
-              <h3>Manage Members</h3>
+              <MemberManagement
+                members={members}
+                workouts={workouts}
+                onUpdateMember={updateMember}
+              />
               <MemberProfileForm onAddMember={addMember} />
             </>
           );
