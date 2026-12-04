@@ -1,0 +1,85 @@
+/* WorkoutList displays a list of workouts with their details */
+
+.workout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.workout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.workout-row:hover {
+  border-color: #93c5fd;
+}
+
+.workout-row:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.workout-row--selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+
+.workout-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.workout-row__name {
+  font-weight: 600;
+}
+
+.workout-row__meta {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.status-badge--completed {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.status-badge--pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.workout-list__empty {
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+  background: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 10px;
+}
