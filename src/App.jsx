@@ -1,52 +1,46 @@
-import { useState } from 'react';
-import { GymTrackerUI } from './pages/gymtrackerui';
-import WorkoutForm from './components/WorkoutForm';
-import { MemberProfileForm } from './components/MemberProfileForm';
-import ExerciseGuide from './ExerciseGuide';
-import WorkoutList from './components/WorkoutList';
-import Navigation from './components/Navigation';
+import React, { useState } from "react";
+import MemberDashboard from "./MemberDashboard";
+import { members, initialWorkouts } from "./data/gymData";
+import "./MemberDashboard.css";
 
-export function App() {
-  const [members, setMembers] = useState([]);
-  const [workouts, setWorkouts] = useState([]);
-  const [selectedMember, setSelectedMember] = useState("");
+export default function App() {
+  const [selectedMemberId, setSelectedMemberId] = useState(members[0].id);
+  const [workouts, setWorkouts] = useState(initialWorkouts);
 
-  function addMember(profile) {
-    const newMember = {
-      id: members.length + 1,
-      name: profile.name,
-      fitnessGoal: profile.fitnessGoal
-    };
+  const selectedMember = members.find((m) => m.id === selectedMemberId);
 
-    setMembers([...members, newMember]);
-  }
-
-  function addWorkout(workout) {
-    const newWorkout = {
-      id: workouts.length + 1,
-      memberId: workout.memberId,
-      exerciseName: workout.exerciseName,
-      sets: workout.sets,
-      reps: workout.reps,
-      weight: workout.weight
-    };
-
-    setWorkouts([...workouts, newWorkout]);
-  }
+  const toggleWorkoutStatus = (workoutId) => {
+    setWorkouts((current) =>
+      current.map((w) =>
+        w.id === workoutId
+          ? { ...w, status: w.status === "completed" ? "pending" : "completed" }
+          : w
+      )
+    );
+  };
 
   return (
-    <GymTrackerUI>
-      <div>
-        <h2>Gym Workout Tracker</h2>
-        <p>Welcome to the Gym Workout Tracker!</p>
-
-        <Navigation />
-        <MemberProfileForm onAddMember={addMember} />
-        <WorkoutForm members={members} onAddWorkout={addWorkout} />
-        <WorkoutList members={members} workouts={workouts} />
-        <ExerciseGuide />
+    <>
+      <div className="member-switcher">
+        <label htmlFor="member-select">Viewing as:</label>
+        <select
+          id="member-select"
+          value={selectedMemberId}
+          onChange={(e) => setSelectedMemberId(Number(e.target.value))}
+        >
+          {members.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
       </div>
-    </GymTrackerUI>
+
+      <MemberDashboard
+        member={selectedMember}
+        workouts={workouts}
+        onToggleWorkoutStatus={toggleWorkoutStatus}
+      />
+    </>
   );
 }
-
