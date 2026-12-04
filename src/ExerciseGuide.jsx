@@ -1,3 +1,5 @@
+// ExerciseGuide provides a simple guide to common exercises, including their names, targeted muscle groups, and descriptions. It is designed to be a helpful resource for users looking to understand the basics of these exercises.
+
 import "./ExerciseGuide.css";
 
 const exercises = [
