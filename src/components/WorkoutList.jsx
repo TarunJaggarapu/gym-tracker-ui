@@ -1,33 +1,36 @@
 import { useState } from 'react';
 import WorkoutCompletion from './WorkoutCompletion';
 import MemberProgress from './MemberProgress';
-function WorkoutList({ members = [], workouts, onToggle }) {
+function WorkoutList({ members = [], memberId, workouts, onToggle }) {
   const [selectedMember, setSelectedMember] = useState("");
 
+  const visibleMemberId = memberId ?? selectedMember;
   const filteredWorkouts = workouts.filter(
-    (workout) => String(workout.memberId) === selectedMember
+    (workout) => String(workout.memberId) === String(visibleMemberId)
   );
 
   return (
     <div>
       <h2>My Assigned Workouts</h2>
 
-      <div>
-        <label htmlFor="view-member">Select Member: </label>
-        <select
-          id="view-member"
-          value={selectedMember}
-          onChange={(e) => setSelectedMember(e.target.value)}
-        >
-          <option value="">Select a member</option>
+      {memberId == null && (
+        <div>
+          <label htmlFor="view-member">Select Member: </label>
+          <select
+            id="view-member"
+            value={selectedMember}
+            onChange={(e) => setSelectedMember(e.target.value)}
+          >
+            <option value="">Select a member</option>
 
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </div>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <ul>
         {filteredWorkouts.map((workout) => (
@@ -45,7 +48,7 @@ function WorkoutList({ members = [], workouts, onToggle }) {
           </li>
         ))}
       </ul>
-      {selectedMember && (
+      {visibleMemberId && (
         <MemberProgress workouts={filteredWorkouts} />
       )}
     </div>

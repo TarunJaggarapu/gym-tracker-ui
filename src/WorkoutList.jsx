@@ -2,7 +2,6 @@
 
 import React from "react";
 import "./WorkoutList.css";
-import { getExercise } from "./data/exercises";
 import { formatWeight, formatDate } from "./data/gymData";
 
 function WorkoutList({
@@ -18,7 +17,6 @@ function WorkoutList({
   return (
     <ul className="workout-list">
       {workouts.map((workout) => {
-        const exercise = getExercise(workout.exerciseId);
         const isSelected = workout.id === selectedId;
 
         return (
@@ -31,18 +29,18 @@ function WorkoutList({
             >
               <span className="workout-row__main">
                 <span className="workout-row__name">
-                  {exercise ? exercise.name : "Unknown exercise"}
+                  {workout.exerciseName}
                 </span>
                 <span className="workout-row__meta">
-                  {workout.sets} sets × {workout.reps} {typeof workout.reps === "number" ? "reps" : ""}
+                  {workout.sets} sets × {workout.reps} {/^\d+$/.test(workout.reps) ? "reps" : ""}
                   {" · "}
                   {formatWeight(workout.weight)}
                   {" · Assigned "}
                   {formatDate(workout.assignedDate)}
                 </span>
               </span>
-              <span className={`status-badge status-badge--${workout.status}`}>
-                {workout.status === "completed" ? "Completed" : "Pending"}
+              <span className={`status-badge status-badge--${workout.status.toLowerCase()}`}>
+                {workout.status}
               </span>
             </button>
           </li>

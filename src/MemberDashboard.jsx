@@ -22,7 +22,7 @@ function MemberDashboard({ member, workouts, onToggleWorkoutStatus }) {
 
   // Counts are derived from the data on every render, so they always stay in sync.
   const total = memberWorkouts.length;
-  const completed = memberWorkouts.filter((w) => w.status === "completed").length;
+  const completed = memberWorkouts.filter((w) => w.status === "Completed").length;
   const pending = total - completed;
 
   const recentWorkouts = useMemo(
@@ -37,8 +37,8 @@ function MemberDashboard({ member, workouts, onToggleWorkoutStatus }) {
   const selectedWorkout = memberWorkouts.find((w) => w.id === selectedId) || null;
 
   const assignedExercises = useMemo(() => {
-    const ids = new Set(memberWorkouts.map((w) => w.exerciseId));
-    return exercises.filter((e) => ids.has(e.id));
+    const names = new Set(memberWorkouts.map((w) => w.exerciseName.trim().toLowerCase()));
+    return exercises.filter((e) => names.has(e.name.toLowerCase()));
   }, [memberWorkouts]);
 
   const firstName = member.name.split(" ")[0];
@@ -105,7 +105,7 @@ function MemberDashboard({ member, workouts, onToggleWorkoutStatus }) {
         </div>
       </section>
 
-      {total > 0 && (
+      {assignedExercises.length > 0 && (
         <section className="panel">
           <ExerciseGuide
             exercises={assignedExercises}
