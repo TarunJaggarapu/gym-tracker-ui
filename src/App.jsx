@@ -11,10 +11,15 @@ import OwnerWorkoutManagement from './components/OwnerWorkoutManagement';
 import GymOwnerDashboard from './components/GymOwnerDashboard';
 import MemberManagement from './components/MemberManagement';
 
+import MemberDashboard from './MemberDashboard';
+import MemberProfile from './MemberProfile';
+import MemberProgress from './components/MemberProgress';
+
 export function App() {
   const [members, setMembers] = useState([]);
   const [workouts, setWorkouts] = useState([]);
   const nextWorkoutId = useRef(1);
+  const [selectedMemberId, setSelectedMemberId] = useState(null);
 
   // Remember the selected role.
   const [role, setRole] = useState("Member");
@@ -26,6 +31,7 @@ export function App() {
   });
 
   const activeSection = activeSections[role];
+  const selectedMember = members.find((member) => member.id === selectedMemberId) ?? members[0];
 
   function changeSection(section) {
     setActiveSections((previous) => ({
@@ -35,13 +41,20 @@ export function App() {
   }
 
   function addMember(profile) {
-    const newMember = {
-      id: members.length + 1,
-      name: profile.name,
-      fitnessGoal: profile.fitnessGoal
-    };
+    setMembers((previousMembers) => [
+      ...previousMembers,
+      { id: previousMembers.length + 1, ...profile }
+    ]);
+  }
 
-    setMembers([...members, newMember]);
+  function updateMember(memberId, updatedDetails) {
+    setMembers((previousMembers) =>
+      previousMembers.map((member) =>
+        member.id === memberId
+          ? { ...member, ...updatedDetails }
+          : member
+      )
+    );
   }
 
   function updateMember(memberId, updatedDetails) {
@@ -62,10 +75,11 @@ export function App() {
       sets: workout.sets,
       reps: workout.reps,
       weight: workout.weight,
-      status: "Pending"
+      status: "Pending",
+      assignedDate: new Date().toLocaleDateString("sv-SE")
     };
 
-    setWorkouts([...workouts, newWorkout]);
+    setWorkouts((previousWorkouts) => [...previousWorkouts, newWorkout]);
   }
 
   function toggleWorkoutStatus(workoutId) {
@@ -161,16 +175,27 @@ export function App() {
       }
     }
 
+    if (!selectedMember && activeSection !== "Profile" && activeSection !== "Exercise Guide") {
+      return <p>Register a member in Profile to get started.</p>;
+    }
+
     switch (activeSection) {
       case "Home":
-        return <h3>Welcome, Gym Member!</h3>;
+        return (
+          <MemberDashboard
+            key={selectedMember.id}
+            member={selectedMember}
+            workouts={workouts}
+            onToggleWorkoutStatus={toggleWorkoutStatus}
+          />
+        );
 
       case "My Workouts":
         return (
           <>
             <h3>My Workouts</h3>
             <WorkoutList
-              members={members}
+              memberId={selectedMember.id}
               workouts={workouts}
               onToggle={toggleWorkoutStatus}
             />
@@ -178,7 +203,11 @@ export function App() {
         );
 
       case "Progress":
-        return <h3>My Progress</h3>;
+        return (
+          <MemberProgress
+            workouts={workouts.filter((workout) => workout.memberId === selectedMember.id)}
+          />
+        );
 
       case "Exercise Guide":
         return <ExerciseGuide />;
@@ -187,6 +216,7 @@ export function App() {
         return (
           <>
             <h3>My Profile</h3>
+            {selectedMember && <MemberProfile member={selectedMember} />}
             <MemberProfileForm onAddMember={addMember} />
           </>
         );
@@ -213,9 +243,24 @@ export function App() {
           onSectionChange={changeSection}
         />
 
-        <main>
-          {renderSection()}
-        </main>
+        {role === "Member" && (
+          <div className="member-switcher">
+            <label htmlFor="member-select">Viewing as:</label>
+            <select
+              id="member-select"
+              value={selectedMember?.id ?? ""}
+              disabled={!selectedMember}
+              onChange={(event) => setSelectedMemberId(Number(event.target.value))}
+            >
+              {!selectedMember && <option value="">No registered members</option>}
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>{member.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {renderSection()}
       </div>
     </GymTrackerUI>
   );

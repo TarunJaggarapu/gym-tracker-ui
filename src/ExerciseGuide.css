@@ -1,3 +1,5 @@
+/* ExerciseGuide provides a grid layout for displaying exercise information */
+
 .exercise-guide {
   max-width: 960px;
   margin: 0 auto;
