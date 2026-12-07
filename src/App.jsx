@@ -57,6 +57,16 @@ export function App() {
     );
   }
 
+  function updateMember(memberId, updatedDetails) {
+    setMembers((previousMembers) =>
+      previousMembers.map((member) =>
+        member.id === memberId
+          ? { ...member, ...updatedDetails }
+          : member
+      )
+    );
+  }
+
   function addWorkout(workout) {
     const newWorkout = {
       id: nextWorkoutId.current++,
